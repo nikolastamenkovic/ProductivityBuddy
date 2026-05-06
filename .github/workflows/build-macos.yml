@@ -25,14 +25,34 @@ jobs:
           key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-m2
 
-      - name: Build runtime image
-        run: ./mvnw -B clean package javafx:jlink -DskipTests -Dmaven.shade.skip=true
+      - name: Build app JAR
+        run: ./mvnw -B clean package -DskipTests -Dmaven.shade.skip=true
+
+      - name: Collect dependencies
+        run: |
+          mkdir -p target/input
+
+          ./mvnw -B dependency:copy-dependencies \
+            -DexcludeGroupIds=org.projectlombok \
+            -DoutputDirectory=target/input
+
+          ARCH=$(uname -m)
+          [ "$ARCH" = "arm64" ] && FX_OS="mac-aarch64" || FX_OS="mac"
+          for mod in base controls fxml graphics; do
+            ./mvnw -B dependency:copy \
+              -Dartifact="org.openjfx:javafx-${mod}:17.0.14:jar:${FX_OS}" \
+              -DoutputDirectory=target/input
+          done
+
+          cp target/ProductivityBuddy-1.0-SNAPSHOT.jar target/input/
 
       - name: Create DMG
         run: |
           jpackage \
-            --runtime-image target/app \
-            --module com.example.productivitybuddy/com.example.productivitybuddy.ProductivityBuddyApp \
+            --input target/input \
+            --main-jar ProductivityBuddy-1.0-SNAPSHOT.jar \
+            --main-class com.example.productivitybuddy.Launcher \
+            --java-options "--module-path \$APPDIR --add-modules javafx.controls,javafx.fxml" \
             --name "ProductivityBuddy" \
             --app-version "1.0.0" \
             --type dmg \
