@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.example.productivitybuddy.controller.Controller"
+      prefWidth="900" prefHeight="600">
+
+    <HBox spacing="8" style="-fx-padding: 8;">
+        <Button text="Save" onAction="#onSaveClicked"/>
+        <Button text="Load" onAction="#onLoadClicked"/>
+        <Button text="Shutdown" onAction="#onShutdownClicked"/>
+        <Button fx:id="pauseSnapshotsButton" text="Pause snapshots" onAction="#onPauseSnapshotsClicked"/>
+        <Label text="Scan interval (s):"/>
+        <Slider fx:id="scanIntervalSlider" min="1" max = "10" majorTickUnit="1" minorTickCount="0" showTickLabels="true"
+                showTickMarks="true" blockIncrement="1" onMouseReleased="#onScanIntervalChanged" snapToTicks="true"/>
+    </HBox>
+
+    <HBox VBox.vgrow="ALWAYS">
+
+            <StackPane prefWidth="340">
+
+                <TableView fx:id="processTable" onMouseClicked="#onProcessRowClicked">
+                    <columns>
+                        <TableColumn fx:id="nameColumn" text="Process" prefWidth="190"/>
+                        <TableColumn fx:id="categoryColumn" text="Category" prefWidth="100"/>
+                        <TableColumn fx:id="efficiencyColumn" text="Efficiency" prefWidth="50"/>
+                    </columns>
+                    <placeholder><Label text="No processes"/></placeholder>
+                </TableView>
+
+                <VBox fx:id="categoryLeftPanel" visible="false" managed="false">
+                    <HBox spacing="8" alignment="CENTER_LEFT" style="-fx-padding: 8;">
+                        <Button text="←" onAction="#onBackToMain"/>
+                        <Label fx:id="categoryTitleLabel" text="Category" style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+                    </HBox>
+                    <TableView fx:id="categoryTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="catNameColumn" text="Name" prefWidth="130"/>
+                            <TableColumn fx:id="catRamColumn" text="RAM" prefWidth="45"/>
+                            <TableColumn fx:id="catCpuColumn" text="CPU" prefWidth="45"/>
+                            <TableColumn fx:id="catTimeColumn" text="Time" prefWidth="90"/>
+                        </columns>
+                        <placeholder><Label text="No processes in this category"/></placeholder>
+                    </TableView>
+                </VBox>
+
+            </StackPane>
+
+            <StackPane HBox.hgrow="ALWAYS">
+
+                <VBox fx:id="mainPanel" spacing="16" style="-fx-padding: 16;">
+                    <StackPane VBox.vgrow="ALWAYS">
+                        <PieChart fx:id="categoryPieChart" legendVisible="true"/>
+                        <Label fx:id="chartPlaceholderLabel"
+                               text="Set a process category to see chart data"
+                               style="-fx-text-fill: gray; -fx-font-size: 13;"/>
+                    </StackPane>
+                    <VBox spacing="8">
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label fx:id="workTimeLabel" text="Work - 0h 0m 0s" HBox.hgrow="ALWAYS"/>
+                            <Button text="Details" onAction="#onWorkDetailsClicked"/>
+                        </HBox>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label fx:id="funTimeLabel" text="Fun - 0h 0m 0s" HBox.hgrow="ALWAYS"/>
+                            <Button text="Details" onAction="#onFunDetailsClicked"/>
+                        </HBox>
+                        <HBox spacing="8" alignment="CENTER_LEFT">
+                            <Label fx:id="otherTimeLabel" text="Other - 0h 0m 0s" HBox.hgrow="ALWAYS"/>
+                            <Button text="Details" onAction="#onOtherDetailsClicked"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+                <VBox fx:id="detailPanel" visible="false" managed="false" spacing="16" style="-fx-padding: 16;">
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button text="←" onAction="#onBackToMain"/>
+                        <Label fx:id="processNameLabel" text="Process Name" style="-fx-font-size: 14; -fx-font-weight: bold;"/>
+                    </HBox>
+                    <Label fx:id="processTotalTimeLabel" text="Total time - 0h 0m 0s"/>
+                    <GridPane hgap="24" vgap="8">
+                        <Label text="RAM usage" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <Label fx:id="ramLabel" text="0%" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label fx:id="ramRankLabel" text="-" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                        <Label text="CPU usage" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <Label fx:id="cpuLabel" text="0%" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label fx:id="cpuRankLabel" text="-" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                    </GridPane>
+                    <GridPane hgap="8" vgap="8">
+                        <Button text="Kill Process" onAction="#onKillClicked"
+                                GridPane.rowIndex="0" GridPane.columnIndex="0" maxWidth="Infinity"/>
+                        <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                            <TextField fx:id="aliasField" promptText="Alias name"/>
+                            <Button text="Change Name" onAction="#onChangeNameClicked" maxWidth="Infinity"/>
+                        </VBox>
+                        <Button fx:id="freezeButton" text="Freeze Tracking" onAction="#onFreezeClicked"
+                                GridPane.rowIndex="1" GridPane.columnIndex="0" maxWidth="Infinity"/>
+                        <VBox spacing="4" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                            <ChoiceBox fx:id="categoryChoiceBox" maxWidth="Infinity"/>
+                            <Button text="Change Category" onAction="#onChangeCategoryClicked" maxWidth="Infinity"/>
+                        </VBox>
+                    </GridPane>
+                </VBox>
+
+                <VBox fx:id="categoryRightPanel" visible="false" managed="false" spacing="16" style="-fx-padding: 16;">
+                    <Label text="Top 10 processes by time spent" style="-fx-font-size: 13;"/>
+                    <PieChart fx:id="top10PieChart" legendVisible="true" VBox.vgrow="ALWAYS"/>
+                    <Label fx:id="categoryTotalTimeLabel" text="Total time - 0h 0m 0s" style="-fx-padding: 8;"/>
+                </VBox>
+
+            </StackPane>
+        </HBox>
+
+</VBox>
